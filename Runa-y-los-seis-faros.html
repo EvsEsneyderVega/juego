@@ -2342,11 +2342,12 @@ const PREGUNTAS = {
       };
     },
     () => {
-      const a = alAzar(1, 3);
+      const a = alAzar(1, 5),
+        b = alAzar(2, 4);
       return {
-        pregunta: `Una caja guarda ${a}. Tres veces seguidas la cambio por el doble. ¿Qué guarda?`,
-        opciones: numeros(a * 8, a * 6, a * 4),
-        pista: "Dobla, dobla y dobla otra vez.",
+        pregunta: `La caja «conchas» empieza con ${a}. Tres veces seguidas le agrego ${b} más. ¿Cuántas conchas guarda al final?`,
+        opciones: numeros(a + 3 * b, a + b, 3 * b),
+        pista: `Empieza en ${a} y suma ${b}, una vez por cada cambio.`,
       };
     },
     () => {
