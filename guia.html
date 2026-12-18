@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guía para ampliar el juego</title>
+<style>
+body{margin:0;background:#f1fbf4;color:#062a32;font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:34px;line-height:1.1}h2{font-size:24px;margin-top:38px}h3{font-size:19px;margin-top:24px}
+code{background:#d9eee6;border-radius:5px;padding:1px 5px;font-size:.92em}
+pre{background:#073640;color:#f1fbf4;border-radius:10px;padding:14px;overflow-x:auto;font-size:15px;line-height:1.5}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 10px;border-bottom:1px solid #b5d5c9;vertical-align:top}
+.ok{color:#0b6b3a;font-weight:700}.mal{color:#a82015;font-weight:700}
+</style>
+</head>
+<body><main>
+<h1>Guía para ampliar el juego</h1>
+<p>Casi todo lo que querrás cambiar está en la carpeta <code>datos</code>. La carpeta <code>motor</code> hace funcionar el juego y solo se toca para inventar cosas nuevas.</p>
+
+<h2>Antes de empezar</h2>
+<ol>
+<li>Haz una copia de la carpeta completa. Si algo sale mal, vuelves a la copia.</li>
+<li>Abre los archivos con un editor de texto. <strong>Visual Studio Code</strong> es gratis y marca los errores con rojo. No uses Word.</li>
+<li>Cambia una sola cosa, guarda y abre <code>index.html</code> para verla.</li>
+<li>Abre <code>revisar.html</code>: prueba todas las salas y te dice qué falla y dónde.</li>
+</ol>
+<p>Tres reglas de escritura: los textos van entre comillas, las cosas de una lista se separan con comas, y todo corchete o llave que se abre se cierra.</p>
+
+<h2>¿Qué archivo abro?</h2>
+<table>
+<tr><th>Quiero cambiar…</th><th>Archivo</th></tr>
+<tr><td>Ejercicios, textos y pistas</td><td><code>datos/2-ejercicios.js</code></td></tr>
+<tr><td>La explicación de cada tema</td><td><code>datos/2-ejercicios.js</code>, en <code>NIVELES</code></td></tr>
+<tr><td>Preguntas del puente</td><td><code>datos/3-preguntas.js</code></td></tr>
+<tr><td>Islas, colores, cuevas, guardianes y blancos del arco</td><td><code>datos/4-islas.js</code></td></tr>
+<tr><td>Colores de los animales</td><td><code>datos/5-personajes.js</code></td></tr>
+<tr><td>Nombres y colores de los bloques</td><td><code>datos/1-bloques.js</code></td></tr>
+<tr><td>El diploma de GAIA</td><td><code>motor/menus.js</code>, función <code>dibujarDiploma</code></td></tr>
+<tr><td>Lo que dice Tomás</td><td><code>motor/isla.js</code>, función <code>hablarConTomas</code></td></tr>
+<tr><td>Colores de botones y tamaños de letra</td><td><code>estilos.css</code></td></tr>
+<tr><td>Título de la portada</td><td><code>index.html</code></td></tr>
+</table>
+
+<h2>Agregar una pregunta</h2>
+<p>Abre <code>datos/3-preguntas.js</code> y agrega esto dentro de un tema. La respuesta correcta va siempre de primera; el juego las mezcla.</p>
+<pre><code>{
+  pregunta: "¿Cuántas patas tienen dos gatos?",
+  opciones: ["8", "4", "6"],
+  pista: "Cuenta las de uno y repite.",
+},</code></pre>
+
+<h2>Agregar un ejercicio</h2>
+<p>Abre <code>datos/2-ejercicios.js</code>, busca la isla y la cueva, y agrega una sala después de otra. Escribes la solución y el juego dibuja el mapa solo.</p>
+<pre><code>{
+  nombre: "El atajo",
+  texto: "Llega a la brasa. Hay un enemigo en la curva.",
+  pista: "Golpea antes de la última parte.",
+  solucion: [avanzar, avanzar, derecha, golpear, avanzar, avanzar],
+},</code></pre>
+<p>Con bucles y con truco:</p>
+<pre><code>{
+  nombre: "Escalera",
+  texto: "Todos los escalones son iguales.",
+  pista: "Escribe un escalón en el truco.",
+  solucion: [repetir(3, usarTruco), avanzar],
+  truco: [avanzar, derecha, avanzar, izquierda],
+},</code></pre>
+<p>Si la solución tiene condiciones (<code>si</code>, <code>siOSiNo</code> o <code>hastaLaBrasa</code>), agrega <code>caminos</code>, porque el juego no puede adivinar el mapa. <code>A</code> avanza, <code>I</code> y <code>D</code> giran, y <code>e</code> pone un enemigo en el paso siguiente:</p>
+<pre><code>{
+  nombre: "Guardia",
+  texto: "Golpea solo cuando haya un enemigo.",
+  pista: "Primero pregunta, después avanza.",
+  solucion: [hastaLaBrasa(si("enemigo", golpear), avanzar)],
+  caminos: ["AAeAA", "eAAAeA"],
+},</code></pre>
+
+<h2>Crear una isla nueva</h2>
+<ol>
+<li>En <code>datos/2-ejercicios.js</code>, copia todo un bloque como <code>EJERCICIOS.arena = [ ... ];</code>, pégalo al final y cámbiale el nombre: <code>EJERCICIOS.nieve</code>. Debe tener 6 cuevas.</li>
+<li>En <code>datos/4-islas.js</code>, copia una ficha completa, desde <code>{</code> hasta <code>},</code>, y pégala antes del último <code>];</code>.</li>
+<li>Cambia <code>nombre</code>, <code>descripcion</code>, <code>guardian</code> y <code>cuevas</code>, y escribe <code>salas: EJERCICIOS.nieve</code>.</li>
+<li>Cambia <code>enElMar</code>, por ejemplo <code>[74, 24]</code>. Deja al menos 18 de distancia con las demás islas.</li>
+<li>Cambia los colores y escoge los dibujos. Las opciones están al inicio del archivo.</li>
+<li>Abre <code>revisar.html</code>. Si no se puede llegar a una cueva, mueve su casilla en <code>lugarCuevas</code>.</li>
+</ol>
+<p>La isla aparece sola en el mar y en el menú, y GAIA esperará a que también se encienda ese faro. Recuerda cambiar el título si ya no son seis.</p>
+
+<h2>Agregar un bloque nuevo</h2>
+<p>Este es el primer cambio que toca el motor. Ejemplo: un bloque «Saludar».</p>
+<ol>
+<li>En <code>datos/1-bloques.js</code>, agrega a <code>BLOQUES</code> una letra libre: <code>Z: ["Saludar", "--sky", icono("M5 12h14")],</code></li>
+<li>En el mismo archivo, dale nombre: <code>const saludar = { tipo: "Z" };</code></li>
+<li>En <code>motor/programas.js</code>, dentro de <code>ejecutar</code>, agrega: <code>else if (b.tipo == "Z") yield [b, "say", "¡Hola!"];</code></li>
+<li>En <code>aPython</code>, del mismo archivo, agrega <code>Z: "saludar()",</code> a la lista de órdenes.</li>
+<li>En la sala, escribe qué bloques hay, por ejemplo <code>bloques: "AIDZ",</code></li>
+</ol>
+
+<h2>Pasarlo a un teléfono</h2>
+<p>El teléfono necesita un solo archivo. Con Python instalado, abre una terminal en esta carpeta y escribe <code>python3 unir.py</code> (en Windows, <code>py unir.py</code>). Se crea <code>Runa-y-los-seis-faros.html</code>.</p>
+
+<h2>Si algo falla</h2>
+<table>
+<tr><th>Qué pasa</th><th>Qué revisar</th></tr>
+<tr><td>La pantalla no responde</td><td>Falta una coma, unas comillas o un corchete. <code>revisar.html</code> dice en qué archivo, y el editor subraya la línea en rojo.</td></tr>
+<tr><td>Una sala sale con error</td><td>La solución choca, o falta <code>caminos</code>.</td></tr>
+<tr><td>Cambié el orden de las islas y el avance quedó mezclado</td><td>El avance se guarda por número de isla. Agrega las nuevas al final, o cambia <code>CLAVE</code> en <code>motor/guardar.js</code> para empezar de cero.</td></tr>
+</table>
+</main></body></html>

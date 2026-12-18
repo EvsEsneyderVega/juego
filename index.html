@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Runa y los seis faros</title>
+<meta name="claude:search" content="Juego de aventura en español para aprender a programar. Se elige un animal, se navega en barco por un mar con seis islas (bosque, arena, desierto, dulces, fuego y nubes) y se exploran seis cuevas en cada una: llaves, acertijos para cruzar un puente y salas que se resuelven arrastrando bloques. Con un arco se enciende el faro de cada isla, y al final un búho entrega un diploma para descargar. Parecido a una aventura clásica de mazmorras.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b4a57">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Macondo&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<section id="title" class="screen">
+<svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f5369"/><stop offset=".55" stop-color="#f0848a"/><stop offset=".75" stop-color="#ffc57c"/></linearGradient>
+<linearGradient id="se" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8f9a"/><stop offset="1" stop-color="#073640"/></linearGradient>
+<clipPath id="tw"><path d="M452 470L470 190H550L568 470Z"/></clipPath></defs>
+<rect width="800" height="620" fill="url(#sk)"/>
+<circle cx="250" cy="420" r="74" fill="#ffe4a6"/>
+<path d="M0 250q80-40 160-8t170-14q60 40 140 12H0ZM560 330q70-34 130-10t110-16v40H560Z" fill="#fff" opacity=".16"/>
+<rect y="500" width="800" height="500" fill="url(#se)"/>
+<path d="M176 512h148M196 530h110M166 550h160M210 572h80" stroke="#ffe4a6" stroke-width="6" stroke-linecap="round" opacity=".75"/>
+<path d="M0 500q60-70 120-40t90 40Z" fill="#c46f86"/>
+<path id="beam" d="M510 160L0 40V250ZM510 160L800 70V240Z" fill="#fff2b8" opacity=".4"/>
+<path d="M330 620q20-90 90-110 60-60 170-44 90-30 210 20v250H330Z" fill="#2f7d55"/>
+<path d="M330 620q100-30 190 10t280-20v200H300Z" fill="#1c5a4a"/>
+<path d="M452 470L470 190H550L568 470Z" fill="#fff4e2"/>
+<g clip-path="url(#tw)"><path d="M440 250h140v50H440ZM440 360h140v54H440Z" fill="#ff7a59"/><path d="M518 180h60v300h-44Z" fill="#073640" opacity=".2"/></g>
+<path d="M456 190h108v-14H456ZM476 176h68v-46h-68ZM468 130q42-50 84 0Z" fill="#0f4655"/><path d="M486 172h48v-38h-48Z" fill="#ffe27a"/>
+<path d="M498 470v-42q14-18 28 0v42Z" fill="#0f4655"/>
+<path d="M0 660q120-60 260-20t250 70 290-10v300H0Z" fill="#0c4338"/>
+<image id="retratoPortada" x="290" y="424" width="196" height="196"/>
+<path d="M0 730q200 40 400 10t400 30v230H0Z" fill="#07302c"/>
+</svg>
+<div><h1>Runa y los seis faros</h1><p>Navega entre seis islas, resuelve sus cuevas y enciende cada faro con tu arco.</p>
+<div class="row"><button class="go" id="start">Empezar</button><button id="openBook0">Ver las islas</button></div></div>
+</section>
+<section id="world" class="screen" hidden>
+<canvas id="wc" aria-label="Isla de Runa"></canvas>
+<div class="hud"><div class="pill" id="hearts"></div><div class="pill" id="embers"></div><span class="sp"></span><button id="snd" aria-label="Sonido"></button><button id="openBook">Mapa</button></div>
+<div id="quest"><span></span></div>
+<div id="pad" aria-label="Cruceta"><svg viewBox="0 0 100 100"><path d="M38 8h24v30h30v24H62v30H38V62H8V38h30Z" fill="#1a7d8f"/><path d="M50 14l8 12H42ZM50 86l8-12H42ZM14 50l12-8v16ZM86 50l-12-8v16Z" fill="#f1fbf4"/></svg></div>
+<button id="act">Golpear</button>
+</section>
+<section id="room" class="screen" hidden>
+<header><button id="back">Isla</button><h2 id="rname"></h2><button id="hint">Pista</button></header>
+<div id="board"><canvas id="rc" aria-label="Sala"></canvas><div id="tags"></div></div>
+<div id="tell" aria-live="polite"><p></p></div>
+<div id="prog"></div>
+<div id="tools"><button class="go" id="run">Ejecutar</button><button id="step">Paso</button><button id="del">Borrar</button><button id="undo">Deshacer</button><button id="up" aria-label="Subir bloque"><svg viewBox="0 0 24 24"><path d="M12 4l9 14H3Z"/></svg></button><button id="down" aria-label="Bajar bloque"><svg viewBox="0 0 24 24"><path d="M12 20L3 6h18Z"/></svg></button><button id="speed">Rápido</button></div>
+<div id="pal"></div>
+</section>
+<section id="make" class="screen" hidden><form id="mform" autocomplete="off">
+<h1>Elige tu personaje</h1><canvas id="mc" aria-label="Tu personaje"></canvas>
+<div class="pick" id="kinds" role="group" aria-label="Animal"></div>
+<div>Color<div class="pick" id="tones" role="group" aria-label="Color"></div></div>
+<label for="pname">Nombre<input type="text" id="pname" maxlength="12" placeholder="Runa"></label>
+<div class="row"><button class="go" type="submit" id="mgo">Jugar</button></div>
+</form></section>
+<section id="cave" class="screen" hidden><div class="v"><button class="x" id="cx">Isla</button><canvas id="cc" aria-label="Alguien cuida un puente"></canvas></div><div id="ask" aria-live="polite"></div></section>
+<section id="bow" class="screen" hidden><div class="v"><button class="x" id="bx">Isla</button><div class="pill" id="bcount"></div><canvas id="bc" tabindex="0" aria-label="Tiro con arco"></canvas><div id="btxt" aria-live="polite"><span></span></div></div></section>
+<div id="veil" class="screen" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
+
+<!-- Datos: lo que puedes cambiar con facilidad -->
+<script src="datos/1-bloques.js"></script>
+<script src="datos/2-ejercicios.js"></script>
+<script src="datos/3-preguntas.js"></script>
+<script src="datos/4-islas.js"></script>
+<script src="datos/5-personajes.js"></script>
+
+<!-- Motor: cómo funciona el juego -->
+<script src="motor/mapas.js"></script>
+<script src="motor/guardar.js"></script>
+<script src="motor/dibujos.js"></script>
+<script src="motor/isla.js"></script>
+<script src="motor/mar.js"></script>
+<script src="motor/programas.js"></script>
+<script src="motor/sala.js"></script>
+<script src="motor/menus.js"></script>
+<script src="motor/puente.js"></script>
+<script src="motor/arco.js"></script>
+<script src="motor/inicio.js"></script>
+</body>
+</html>

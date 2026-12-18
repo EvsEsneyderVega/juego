@@ -1,0 +1,871 @@
+/* ===== Colores y reglas de todo el juego ===== */
+
+:root {
+  color-scheme: dark;
+  --deep: #073640;
+  --sea: #0f6273;
+  --pan: #0b4a57;
+  --ink: #f1fbf4;
+  --soft: #b5dcd9;
+  --sun: #ffce3a;
+  --coral: #ff7a59;
+  --pink: #f48fc0;
+  --sky: #7fd0f5;
+  --lime: #b7df63;
+  --dk: #062a32;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--deep);
+  color: var(--ink);
+  font:
+    16px/1.45 "Atkinson Hyperlegible",
+    system-ui,
+    sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+h1,
+h2,
+h3 {
+  font-family: Macondo, Georgia, serif;
+  font-weight: 400;
+  line-height: 1.05;
+  margin: 0;
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+button {
+  border: 0;
+  cursor: pointer;
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 8px 16px;
+  background: var(--sea);
+  color: var(--ink);
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button.go {
+  background: var(--sun);
+  color: var(--dk);
+  font-weight: 700;
+}
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.screen {
+  position: absolute;
+  inset: 0;
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ===== Portada ===== */
+
+#title {
+  background: #12566b;
+  overflow: hidden;
+}
+#title svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#title > div {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 24px max(28px, 6vh);
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  max-width: 640px;
+}
+#title h1 {
+  font-size: clamp(44px, 12vmin, 76px);
+}
+#title p {
+  font-size: 17px;
+  max-width: 34ch;
+}
+#title .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#title button {
+  font-size: 18px;
+  min-height: 52px;
+  padding: 10px 26px;
+}
+#beam {
+  animation: bm 5s ease-in-out infinite alternate;
+}
+@keyframes bm {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.7;
+  }
+}
+
+/* ===== Isla y mar ===== */
+
+#world canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.hud {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+.hud > * {
+  pointer-events: auto;
+}
+.hud .sp {
+  flex: 1;
+}
+.pill {
+  background: #073640e6;
+  border-radius: 14px;
+  padding: 6px 12px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  min-height: 44px;
+}
+.pill svg {
+  width: 22px;
+  height: 22px;
+}
+.isles button {
+  display: grid;
+  justify-items: start;
+  gap: 0;
+  flex: 1 1 40%;
+  position: relative;
+  padding-left: 40px !important;
+}
+.isles i {
+  position: absolute;
+  left: 12px;
+  top: 14px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 2px #fff8;
+}
+.isles small {
+  font-size: 14px;
+  opacity: 0.85;
+}
+#card .isles button[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--sun);
+}
+.hud button {
+  background: #073640e6;
+  padding: 8px 12px;
+  flex: none;
+}
+.hud button svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+#pad {
+  position: absolute;
+  left: 18px;
+  bottom: 24px;
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  background: #073640a6;
+  touch-action: none;
+}
+#pad svg {
+  width: 100%;
+  height: 100%;
+}
+#act {
+  position: absolute;
+  right: 22px;
+  bottom: 50px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--dk);
+  font-weight: 700;
+  padding: 0;
+  touch-action: none;
+  box-shadow: 0 6px 0 #b97712;
+}
+#act:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 #b97712;
+}
+#quest {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 64px;
+  display: flex;
+  pointer-events: none;
+}
+#quest span {
+  background: #073640cc;
+  border-radius: 12px;
+  padding: 5px 12px;
+  font-size: 15px;
+}
+
+/* ===== Sala de programación ===== */
+
+#room {
+  display: grid;
+  grid-template: auto minmax(150px, 36%) auto minmax(0, 1fr) auto auto/minmax(0, 1fr);
+  background: var(--pan);
+}
+#room header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--deep);
+}
+#room h2 {
+  font-size: 22px;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#room header button {
+  padding: 6px 12px;
+}
+#board {
+  position: relative;
+  background: #0a2b33;
+  overflow: hidden;
+}
+#board canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#tags {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  display: flex;
+  gap: 6px;
+}
+#tags span {
+  background: #f1fbf4;
+  color: var(--dk);
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 2px 9px;
+  font-size: 14px;
+}
+#tell {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--ink);
+  color: var(--dk);
+}
+#tell p {
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.3;
+  max-height: 5.2em;
+  overflow: auto;
+}
+#tell.bad {
+  background: #ffd9cc;
+}
+#tell button {
+  background: var(--dk);
+  color: #fff;
+  padding: 6px 12px;
+}
+#prog {
+  overflow: auto;
+  padding: 8px 12px 14px;
+  overscroll-behavior: contain;
+}
+#tabs {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+#tabs button {
+  padding: 6px 12px;
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--sea);
+}
+#tabs button[aria-pressed="true"] {
+  background: var(--sea);
+}
+#count {
+  margin-left: auto;
+  font-size: 15px;
+}
+#count.over {
+  color: #ffb39e;
+  font-weight: 700;
+}
+#prog h3 {
+  font-size: 20px;
+  margin: 10px 0 6px;
+  color: var(--soft);
+}
+#prog pre {
+  margin: 0;
+  background: var(--dk);
+  border-radius: 12px;
+  padding: 12px;
+  overflow-x: auto;
+  font:
+    15px/1.5 ui-monospace,
+    "Roboto Mono",
+    monospace;
+}
+.bk {
+  border-radius: 10px;
+  color: var(--dk);
+  margin-bottom: 4px;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 150px;
+  background: var(--c);
+}
+.hd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 3px 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-wrap: wrap;
+  border-radius: 10px;
+}
+.hd svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.bk select {
+  background: #fffffff2;
+  color: var(--dk);
+  border: 0;
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 2px 6px;
+  font-size: 16px;
+  max-width: 100%;
+}
+.in {
+  background: var(--pan);
+  margin-left: 12px;
+  padding: 5px 0 1px 6px;
+  border-radius: 8px 0 0 8px;
+  color: var(--ink);
+  min-height: 48px;
+  min-width: 170px;
+}
+.ft {
+  display: block;
+  width: 100%;
+  min-height: 26px;
+  padding: 1px 12px;
+  text-align: left;
+  background: none;
+  color: var(--dk);
+  font-size: 14px;
+  border-radius: 10px;
+}
+.sel > .hd {
+  box-shadow: inset 0 0 0 3px #fff;
+}
+.run > .hd {
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--sun);
+}
+.err > .hd {
+  background: #fff;
+  box-shadow: 0 0 0 4px #ff4b2b;
+}
+.cur {
+  height: 8px;
+  border-radius: 4px;
+  background: #fff;
+  margin: 3px 0 7px;
+  width: 130px;
+  animation: bl 1s steps(2, jump-none) infinite;
+}
+@keyframes bl {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+.slot {
+  display: block;
+  background: none;
+  border: 2px dashed var(--soft);
+  color: var(--soft);
+  font-size: 15px;
+  margin-bottom: 5px;
+  min-height: 40px;
+  padding: 4px 12px;
+}
+#tools {
+  display: flex;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--deep);
+  overflow-x: auto;
+}
+#tools button {
+  padding: 6px 9px;
+  flex: 1 0 auto;
+  font-size: 15px;
+}
+#tools svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  display: block;
+  margin: auto;
+}
+#pal {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0 10px 10px;
+  background: var(--deep);
+}
+#pal button {
+  background: var(--c);
+  color: var(--dk);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.1;
+  padding: 4px 2px;
+  min-height: 50px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+}
+#pal svg {
+  width: 18px;
+  height: 18px;
+}
+@media (min-aspect-ratio: 1/1) {
+  #room {
+    grid-template: auto minmax(0, 1fr) auto auto auto/minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  #room header {
+    grid-column: 1/3;
+  }
+  #board {
+    grid-row: 2/5;
+  }
+  #tell {
+    grid-area: 5/1;
+  }
+  #prog {
+    grid-area: 2/2/4/3;
+  }
+  #tools {
+    grid-area: 4/2;
+  }
+  #pal {
+    grid-area: 5/2;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  #pal {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  #pal svg {
+    display: none;
+  }
+  #pal button {
+    min-height: 44px;
+    font-size: 13px;
+    padding: 2px 0;
+  }
+  #tell p {
+    max-height: 2.7em;
+  }
+}
+
+/* ===== Elegir personaje ===== */
+
+#make {
+  background: var(--sea);
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: 20px 16px;
+}
+#make form {
+  width: 100%;
+  max-width: 440px;
+  display: grid;
+  gap: 12px;
+}
+#make h1 {
+  font-size: 38px;
+}
+#make canvas {
+  width: 100%;
+  height: min(22vh, 200px);
+  background: #5da84f;
+  border-radius: 20px;
+  display: block;
+}
+#make label {
+  display: grid;
+  gap: 4px;
+}
+#make input[type="text"] {
+  min-height: 50px;
+  border-radius: 12px;
+  border: 0;
+  padding: 8px 14px;
+  background: var(--ink);
+  color: var(--dk);
+  font-size: 20px;
+  width: 100%;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.pick {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+#tones {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pick button {
+  background: var(--deep);
+  padding: 6px 4px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 16px;
+}
+.pick img {
+  width: 64px;
+  height: 64px;
+  display: block;
+}
+#tones button {
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+#tones img {
+  width: 52px;
+  height: 52px;
+}
+.pick button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--dk);
+  font-weight: 700;
+}
+#make .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#mgo {
+  flex: 1;
+  min-height: 56px;
+  font-size: 20px;
+}
+
+/* ===== Puente y tiro con arco ===== */
+
+#cave {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto/minmax(0, 1fr);
+  background: var(--deep);
+}
+#cave .v,
+#bow .v {
+  position: relative;
+}
+#cave canvas,
+#bow canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#cave .x,
+#bow .x {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 1;
+}
+#ask {
+  background: var(--ink);
+  color: var(--dk);
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+  align-content: center;
+}
+#ask p {
+  font-size: 18px;
+  max-width: 60ch;
+}
+#ask .hintl {
+  font-size: 16px;
+  color: #8a2f17;
+  min-height: 1.4em;
+}
+#ask button {
+  background: var(--pan);
+  text-align: left;
+  font-size: 17px;
+}
+#bow .v {
+  position: absolute;
+  inset: 0;
+}
+#bc {
+  touch-action: none;
+  cursor: crosshair;
+}
+#btxt {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  right: 12px;
+  top: 64px;
+  text-align: center;
+  pointer-events: none;
+}
+#btxt span {
+  display: inline-block;
+  background: #073640e6;
+  border-radius: 12px;
+  padding: 7px 14px;
+}
+#bcount {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  top: 10px;
+}
+@media (min-aspect-ratio: 1/1) {
+  #btxt {
+    top: 10px;
+    left: 150px;
+    right: 150px;
+  }
+  #cave {
+    grid-template: minmax(0, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}
+
+/* ===== Arrastrar bloques y tarjetas ===== */
+
+.ghost {
+  position: fixed !important;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0.92;
+  margin: 0 !important;
+  box-shadow: 0 10px 24px #0007;
+  background: var(--c);
+  color: var(--dk);
+  border-radius: 10px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  font-weight: 700;
+}
+.ghost svg {
+  width: 20px;
+  height: 20px;
+}
+.lift {
+  opacity: 0.35;
+}
+#line {
+  position: fixed;
+  height: 7px;
+  border-radius: 4px;
+  background: #fff;
+  z-index: 8;
+  pointer-events: none;
+}
+.hd,
+#pal button {
+  touch-action: none;
+  cursor: grab;
+}
+.lst {
+  min-height: 48px;
+}
+.slot.on {
+  border-color: #fff;
+  color: #fff;
+  border-style: solid;
+}
+#prog.out {
+  box-shadow: inset 0 0 0 4px #ff7a59;
+}
+#veil {
+  background: #052a32c9;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: auto;
+}
+#card {
+  background: var(--ink);
+  color: var(--dk);
+  border-radius: 20px;
+  padding: 24px;
+  max-width: 520px;
+  width: 100%;
+  display: grid;
+  gap: 14px;
+  max-height: 100%;
+  overflow: auto;
+}
+#card h2 {
+  font-size: 34px;
+}
+#card pre {
+  margin: 0;
+  background: var(--dk);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 12px;
+  overflow-x: auto;
+  font:
+    15px/1.5 ui-monospace,
+    "Roboto Mono",
+    monospace;
+}
+#card .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#card .row button:not(.go) {
+  background: var(--pan);
+}
+#card .art {
+  height: 110px;
+  border-radius: 14px;
+  background: var(--sea);
+  display: grid;
+  place-items: center;
+}
+#card .art svg {
+  height: 90px;
+}
+#card .sh {
+  display: grid;
+  gap: 6px;
+  padding-top: 6px;
+}
+#card .sh h3 {
+  font-size: 22px;
+}
+#card .sh p {
+  font-size: 15px;
+}
+#card .sh button {
+  flex: 1 1 130px;
+  font-size: 15px;
+  line-height: 1.2;
+  text-align: left;
+  background: var(--pan);
+}
+#card .sh button.ok {
+  background: var(--sun);
+  color: var(--dk);
+}
+#card label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+}
+#card input {
+  width: 22px;
+  height: 22px;
+}

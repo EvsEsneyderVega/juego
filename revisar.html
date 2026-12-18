@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisar el juego</title>
+<style>
+body{margin:0;background:#f1fbf4;color:#062a32;font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:34px;line-height:1.1}h2{font-size:24px;margin-top:38px}h3{font-size:19px;margin-top:24px}
+code{background:#d9eee6;border-radius:5px;padding:1px 5px;font-size:.92em}
+pre{background:#073640;color:#f1fbf4;border-radius:10px;padding:14px;overflow-x:auto;font-size:15px;line-height:1.5}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 10px;border-bottom:1px solid #b5d5c9;vertical-align:top}
+.ok{color:#0b6b3a;font-weight:700}.mal{color:#a82015;font-weight:700}
+</style>
+</head>
+<body><main>
+<h1>Revisar el juego</h1>
+<p>Esta página prueba la solución de cada sala y comprueba que en cada isla se pueda llegar a todo. Ábrela después de cambiar algo.</p>
+<p id="resumen" class="mal">Si este mensaje no cambia, hay un error de escritura en un archivo de «datos». Suele ser una coma, unas comillas o un corchete que falta.</p>
+<div id="detalle"></div>
+<script>
+const avisar = (texto) => {
+  const p = document.createElement("p");
+  p.className = "mal";
+  p.textContent = texto;
+  document.querySelector("#detalle").append(p);
+};
+/* Un archivo con un error de escritura no se carga: así se sabe cuál es. */
+let yaFallo = false;
+const comprobar = (archivo, dato) => {
+  try {
+    dato();
+  } catch (e) {
+    if (!yaFallo) avisar("El error está en el archivo " + archivo + ". Ábrelo en Visual Studio Code: la línea sale subrayada en rojo.");
+    yaFallo = true;
+  }
+};
+window.onerror = (mensaje) => {
+  if (!yaFallo && !/^Script error/.test(mensaje)) avisar(mensaje.replace(/^Uncaught (Error: )?/, ""));
+};
+</script>
+<script src="datos/1-bloques.js"></script>
+<script>comprobar("datos/1-bloques.js", () => pintarDe);</script>
+<script src="datos/2-ejercicios.js"></script>
+<script>comprobar("datos/2-ejercicios.js", () => EJERCICIOS);</script>
+<script src="datos/3-preguntas.js"></script>
+<script>comprobar("datos/3-preguntas.js", () => PREGUNTAS);</script>
+<script src="datos/4-islas.js"></script>
+<script>comprobar("datos/4-islas.js", () => ISLAS);</script>
+<script src="datos/5-personajes.js"></script>
+<script>comprobar("datos/5-personajes.js", () => ANIMALES);</script>
+<script src="motor/mapas.js"></script>
+<script>comprobar("motor/mapas.js", () => MAPAS);</script>
+<script src="motor/guardar.js"></script>
+<script>comprobar("motor/guardar.js", () => partida);</script>
+<script src="motor/programas.js"></script>
+<script>comprobar("motor/programas.js", () => aPython);</script>
+<script>
+const problemas = [...avisosDeSalas];
+let salas = 0;
+MUNDO.forEach((isla, i) => {
+  /* salas */
+  isla.cuevas.forEach((c, numero) =>
+    c.salas.forEach((s) => {
+      salas++;
+      const donde = isla.nombre + ", cueva " + (numero + 1) + ", sala «" + s.nombre + "»: ";
+      const resultado = probarSolucion(numero, s, { main: s.solucion, fn: s.truco });
+      if (resultado !== "ok") problemas.push(donde + resultado);
+      const total = contarBloques(s.solucion) + contarBloques(s.truco);
+      if (s.maximo && total > s.maximo) problemas.push(donde + "la solución usa " + total + " bloques y solo caben " + s.maximo + ".");
+      for (const letra of bloquesUsados(s.truco, bloquesUsados(s.solucion)))
+        if (!s.bloques.includes(letra)) problemas.push(donde + "falta el bloque «" + BLOQUES[letra][0] + "» entre los disponibles.");
+    }),
+  );
+  /* mapa */
+  const m = MAPAS[i];
+  const inicio = m.dock.map(Math.floor);
+  const vistas = new Set([inicio + ""]);
+  const cola = [inicio];
+  while (cola.length) {
+    const [x, y] = cola.pop();
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const letra = m.g[y + b]?.[x + a] ?? "~";
+      if (vistas.has([x + a, y + b] + "") || !".s=Pfmk".includes(letra)) continue;
+      vistas.add([x + a, y + b] + "");
+      cola.push([x + a, y + b]);
+    }
+  }
+  [...isla.lugarCuevas, isla.lugarFaro].forEach(([x, y], n) => {
+    if (!vistas.has([x, y + 1] + "")) problemas.push(isla.nombre + ": no se puede llegar " + (n < 6 ? "a la cueva " + (n + 1) : "al faro") + ". Cambia su lugar o la forma de la isla.");
+  });
+  m.keys.slice(1).forEach((k, n) => {
+    if (!k) problemas.push(isla.nombre + ": no hubo lugar para la llave de la cueva " + (n + 2) + ". Haz la isla un poco más grande.");
+  });
+});
+/* preguntas */
+let preguntas = 0;
+for (const [nivel, lista] of Object.entries(PREGUNTAS))
+  for (const p of lista) {
+    preguntas++;
+    const q = typeof p === "function" ? p() : p;
+    if (new Set(q.opciones).size !== 3) problemas.push("Pregunta de " + nivel + " «" + q.pregunta + "»: debe tener 3 opciones distintas.");
+  }
+const resumen = document.querySelector("#resumen");
+resumen.className = problemas.length ? "mal" : "ok";
+resumen.textContent = problemas.length
+  ? "Hay " + problemas.length + " cosas por arreglar:"
+  : "Todo está bien: " + TOTAL + " islas, " + salas + " salas y " + preguntas + " preguntas.";
+for (const p of problemas) {
+  const linea = document.createElement("p");
+  linea.textContent = p;
+  document.querySelector("#detalle").append(linea);
+}
+</script>
+</main></body></html>
