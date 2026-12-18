@@ -42,7 +42,16 @@ const coloresPersonaje = (k = partida.animal || 0, n = partida.color || 0) =>
   (ANIMALES[k] || ANIMALES[0]).colores[n] || ANIMALES[0].colores[0];
 
 /* Dibuja al animal. direccion: 0 arriba, 1 derecha, 2 abajo, 3 izquierda. */
-function dibujarPersonaje(c, d, walk, hit, t, kd = partida.animal || 0, tn = partida.color || 0) {
+function dibujarPersonaje(
+  c,
+  d,
+  walk,
+  hit,
+  t,
+  kd = partida.animal || 0,
+  tn = partida.color || 0,
+  capa = capaActual()?.colores,
+) {
   const q = coloresPersonaje(kd, tn),
     b = walk ? Math.abs(Math.sin(t * 0.014)) * 5 : Math.sin(t * 0.003) * 1.2,
     st = walk ? Math.sin(t * 0.014) * 5 : 0,
@@ -83,7 +92,24 @@ function dibujarPersonaje(c, d, walk, hit, t, kd = partida.animal || 0, tn = par
       forma(c, q.manchas, "M8 78h9q4 12-4 18-9-6-5-18Z");
     }
   };
+  /* f se dibuja mirando a la derecha; hacia la izquierda sale en espejo */
+  const deLado = (f) => {
+    c.save();
+    if (d == 3) {
+      c.translate(100, 0);
+      c.scale(-1, 1);
+    }
+    f();
+    c.restore();
+  };
   if (d == 0 || d == 3) staff();
+  if (capa && d == 2) {
+    c.save();
+    c.translate(st * 0.4, 0);
+    forma(c, capa[1], "M28 50Q10 66 7 90 28 98 50 96T93 90Q90 66 72 50Z");
+    c.restore();
+  }
+  if (capa && d) forma(c, capa[1], "M9 42Q8-1 50-1T91 42Q90 60 72 64H28Q10 60 9 42Z");
   if (d) {
     c.save();
     if (d == 3) {
@@ -144,6 +170,13 @@ function dibujarPersonaje(c, d, walk, hit, t, kd = partida.animal || 0, tn = par
       4,
       d ? "M50 11v9M41 12l2 7M59 12l-2 7" : "M50 12v14M39 14l3 12M61 14l-3 12",
     );
+  /* capucha sobre la cabeza */
+  if (capa && d) {
+    forma(c, capa[0], "M11 48Q5 0 50 0T89 48Q86 58 78 58 86 18 50 17T22 58Q14 58 11 48Z");
+    trazo(c, capa[2], 2.5, "M22 58Q14 17 50 17T78 58");
+  }
+  if (capa && d % 2)
+    deLado(() => forma(c, capa[0], "M11 48Q5 0 50 0 60 0 66 4 34 14 33 36 33 50 40 60L20 60Q12 56 11 48Z"));
   if (d) {
     const ex = d == 2 ? [38, 62] : d == 1 ? [52, 74] : [26, 48];
     c.save();
@@ -187,9 +220,28 @@ function dibujarPersonaje(c, d, walk, hit, t, kd = partida.animal || 0, tn = par
   }
   if (kd == 0)
     flip(() => forma(c, q.manchas, "M30 13Q8 8 5 30 4 52 15 52 25 48 25 30 26 20 30 13Z"));
-  forma(c, "#f0563f", "M27 56q23 10 46 0l1 8q-24 10-48 0Z");
-  if (d) forma(c, "#c93f2c", d == 3 ? "M62 64l12-2 2 16-10 2Z" : "M28 62l12 2-4 16-10-2Z");
-  if (!d) {
+  if (capa && d == 0) {
+    c.save();
+    c.translate(st * 0.4, 0);
+    forma(c, capa[0], "M28 52Q12 66 9 92 30 100 50 98T91 92Q88 66 72 52Z");
+    trazo(c, capa[1], 3, "M36 66Q32 80 31 92M64 66Q68 80 69 92M50 68V94");
+    trazo(c, capa[2], 3, "M9 92Q30 100 50 98T91 92");
+    c.restore();
+    forma(c, capa[0], "M11 42Q8-1 50-1T89 42Q88 64 50 66 12 64 11 42Z");
+    trazo(c, capa[1], 3, "M50 4Q55 30 50 58");
+  }
+  if (capa && d % 2)
+    deLado(() => {
+      forma(c, capa[0], "M50 58Q24 54 16 66 8 78 6 92 24 98 42 92 48 76 50 58Z");
+      trazo(c, capa[2], 3, "M6 92Q24 98 42 92");
+    });
+  if (capa && d) {
+    forma(c, capa[0], "M25 56q25 10 50 0l3 11q-28 11-56 0Z");
+    ovalo(c, 50 + o * 0.6, 66, 5.5, 5.5, capa[2]);
+  }
+  if (!capa) forma(c, "#f0563f", "M27 56q23 10 46 0l1 8q-24 10-48 0Z");
+  if (d && !capa) forma(c, "#c93f2c", d == 3 ? "M62 64l12-2 2 16-10 2Z" : "M28 62l12 2-4 16-10-2Z");
+  if (!d && !capa) {
     c.save();
     c.translate(22, -6);
     tail();
@@ -206,7 +258,7 @@ const retrato = (k, n, d = 2) =>
     const v = document.createElement("canvas");
     v.width = v.height = 390;
     const c = v.getContext("2d");
-    enCasilla(c, 60, 60, 270, (c) => dibujarPersonaje(c, d, false, 0, 0, k, n));
+    enCasilla(c, 60, 60, 270, (c) => dibujarPersonaje(c, d, false, 0, 0, k, n, null));
     return v.toDataURL();
   })());
 
@@ -357,6 +409,16 @@ function dibujarLuciernaga(c, t) {
   forma(c, "#39431a", "M38 50q12-18 24 0Z");
   c.restore();
 }
+
+/* Dibuja una capa doblada, lista para recoger. */
+const dibujarCapaDoblada = (c, q) => {
+  ovalo(c, 50, 92, 40, 8, "#0003");
+  forma(c, q[1], "M22 40Q8 70 8 90 50 102 92 90 92 70 78 40Z");
+  forma(c, q[0], "M24 46Q20 6 50 6T76 46Q84 66 80 88 50 96 20 88 16 66 24 46Z");
+  forma(c, q[1], "M34 46Q32 20 50 20T66 46Q50 56 34 46Z");
+  trazo(c, q[2], 4, "M34 46Q32 20 50 20T66 46");
+  ovalo(c, 50, 56, 7, 7, q[2]);
+};
 
 /* Dibuja una llave. */
 const dibujarLlave = (c) => {
@@ -751,17 +813,6 @@ function dibujarObjeto(c, ch, x, y, t) {
     ovalo(c, 62, 62, 5, 5, u[2]);
     ovalo(c, 34, 66, 5, 5, u[2]);
     ovalo(c, 54, 42, 5, 5, u[2]);
-    const ks = MAPAS[islaActual].keys.findIndex((k) => k && k[0] == x && k[1] == y);
-    if (ks > 0 && arbustoBrilla(ks)) {
-      const p = sinAnimacion ? 0.8 : 0.5 + 0.5 * Math.sin(t * 0.005);
-      c.globalAlpha = p;
-      forma(
-        c,
-        tema.sueloClaro ? "#e08a00" : "#fff6cf",
-        "M72 8l5 14 14 5-14 5-5 14-5-14-14-5 14-5ZM24 30l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z",
-      );
-      c.globalAlpha = 1;
-    }
   } else if (ch == "f") {
     for (const [p, q, k] of [
       [28, 40, 0],

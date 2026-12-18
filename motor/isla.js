@@ -86,7 +86,9 @@ const iconoFaro =
 function actualizarAvisos() {
   const sea = pantalla == "sea";
   $("#hearts").hidden = sea;
-  $("#hearts").innerHTML = [0, 1, 2].map((i) => iconoCorazon(i < jugador.hp)).join("");
+  $("#hearts").innerHTML = Array.from({ length: corazonesMaximos() }, (_, i) =>
+    iconoCorazon(i < jugador.hp),
+  ).join("");
   $("#hearts").setAttribute("aria-label", jugador.hp + " corazones");
   $("#embers").innerHTML =
     (sea ? iconoFaro : iconoLlama(1)) +
@@ -115,7 +117,7 @@ function actualizarAvisos() {
           : partida.puentes[idCueva(n)]
             ? `Sigue en la cueva ${n + 1}: ${cueva(n).nombre}`
             : !partida.llaves[idCueva(n)]
-              ? `Busca la llave de la cueva ${n + 1}: brilla en un arbusto`
+              ? `Busca la llave de la cueva ${n + 1} entre los arbustos`
               : `Lleva la llave a la cueva ${n + 1}: ${cueva(n).nombre}`;
   }
   $("#quest span").textContent = m;
@@ -155,7 +157,7 @@ function desembarcar(i, fresh) {
     x: q.dock[0],
     y: q.dock[1] + (fresh ? 0 : 0.3),
     d: fresh ? 2 : 0,
-    hp: 3,
+    hp: corazonesMaximos(),
     hit: 0,
     inv: 1,
     walk: false,
@@ -197,10 +199,60 @@ function zarpar() {
   }
 }
 
+/* Hacia dónde queda un punto visto desde otro: «arriba y a la derecha». */
+const haciaDonde = (dx, dy) =>
+  [
+    Math.abs(dy) > 1 && (dy < 0 ? "arriba" : "abajo"),
+    Math.abs(dx) > 1 && (dx < 0 ? "a la izquierda" : "a la derecha"),
+  ]
+    .filter(Boolean)
+    .join(" y ");
+
+/* Ayuda de Tomás para la próxima llave, si la cueva anterior ya está lista. */
+const pistaDeLlave = () => {
+  const n = [0, 1, 2, 3, 4, 5].find((c) => !cuevaLista(c)),
+    k = MAPAS[islaActual].keys[n];
+  if (!k || partida.llaves[idCueva(n)]) return "";
+  const [x, y] = MUNDO[islaActual].lugarCuevas[n];
+  return `<p>Busca la llave de la cueva ${n + 1} en un arbusto que está ${haciaDonde(k[0] - x, k[1] - y)} de esa cueva.</p>`;
+};
+
+/* Rumor de Tomás sobre la capa de la isla. */
+const pistaDeCapa = () =>
+  MAPAS[islaActual].capa && MUNDO[islaActual].capa && !partida.capas[islaActual]
+    ? "<p>Y dicen que en esta isla hay una capa con un poder, escondida lejos del muelle.</p>"
+    : "";
+
+/* Tarjeta al encontrar la capa de una isla. Queda puesta enseguida. */
+function encontrarCapa() {
+  const q = MUNDO[islaActual].capa;
+  partida.capas[islaActual] = 1;
+  ponerCapa(islaActual);
+  sonar(523, 659, 784, 1047);
+  abrirTarjeta(
+    q.nombre,
+    `<div class="art"><canvas id="cp" width="260" height="260" style="height:104px;width:104px"></canvas></div><p>${q.texto} Puedes cambiar de capa en el mapa.</p>`,
+    [["¡Genial!", null, 1]],
+  );
+  enCasilla($("#cp").getContext("2d"), 35, 45, 190, (c) => dibujarPersonaje(c, 2, false, 0, 0));
+}
+
+/* Cambia la capa puesta. Con null, se la quita. */
+function ponerCapa(i) {
+  const antes = corazonesMaximos();
+  partida.capaPuesta = i;
+  const m = corazonesMaximos();
+  jugador.hp = Math.min(m, jugador.hp + Math.max(0, m - antes));
+  jugador.recarga = 0;
+  guardar();
+  actualizarAvisos();
+}
+
 /* Lo que dice Tomás según el avance. */
 function hablarConTomas() {
   const n = brasas(),
-    a = farosEncendidos();
+    a = farosEncendidos(),
+    pistas = pistaDeLlave() + pistaDeCapa();
   partida.vistos.npc = 1;
   guardar();
   actualizarAvisos();
@@ -209,12 +261,12 @@ function hablarConTomas() {
     a == TOTAL
       ? "<p>¡Lo lograste, Runa! Todos los faros, todas las luces. Nadie había navegado tanto. GAIA tiene algo para ti: mira «Mi diploma» en el mapa.</p>"
       : faroEncendido()
-        ? "<p>¡Qué luz tan bonita! El barco está en el muelle. Todavía hay faros apagados en el mar.</p>"
+        ? "<p>¡Qué luz tan bonita! El barco está en el muelle. Todavía hay faros apagados en el mar.</p>" + pistaDeCapa()
         : n == 6
-          ? "<p>Ya tienes las seis brasas. Sube al faro: tu arco hará el resto.</p>"
+          ? "<p>Ya tienes las seis brasas. Sube al faro: tu arco hará el resto.</p>" + pistaDeCapa()
           : islaActual == 0 && !n
-            ? "<p>Los faros del mar se apagaron y la bruma lo cubrió todo. Para encender cada uno hay que reunir las seis brasas de su isla.</p><p>Empieza por la cueva 1, la del sapo Croa. Las demás están cerradas: sus llaves se esconden en arbustos que brillan, y adentro alguien cuida el puente.</p>"
-            : `<p>En esta isla llevas ${n} de 6 brasas. Las cuevas tienen un número: ve en orden y será más fácil. Si te cansas, el barco te espera en el muelle.</p>`,
+            ? "<p>Los faros del mar se apagaron y la bruma lo cubrió todo. Para encender cada uno hay que reunir las seis brasas de su isla.</p><p>Empieza por la cueva 1, la del sapo Croa. Las demás están cerradas: sus llaves se esconden entre los arbustos, y adentro alguien cuida el puente.</p>" + pistas
+            : `<p>En esta isla llevas ${n} de 6 brasas. Las cuevas tienen un número: ve en orden y será más fácil. Si te cansas, el barco te espera en el muelle.</p>${pistas}`,
     [["Vamos", null, 1]],
   );
 }
@@ -238,9 +290,10 @@ function botonAccion() {
   sonar(320, 480);
   const hx = jugador.x + DX[jugador.d] * 0.8,
     hy = jugador.y - 0.2 + DY[jugador.d] * 0.8;
+  const fuerte = tienePoder("fuerza");
   for (const f of enemigos)
-    if (Math.hypot(f.x - hx, f.y - 0.2 - hy) < 0.85) {
-      f.hp--;
+    if (Math.hypot(f.x - hx, f.y - 0.2 - hy) < (fuerte ? 1.3 : 0.85)) {
+      f.hp -= fuerte ? 2 : 1;
       f.inv = 0.3;
       const a = jugador.d;
       if (!chocaEn(f.x + DX[a] * 0.8, f.y + DY[a] * 0.8)) {
@@ -255,13 +308,14 @@ function botonAccion() {
   if (casilla(tx, ty) == "b") {
     cortados[tx + "," + ty] = 1;
     sonar(500);
-    const ks = MAPAS[islaActual].keys.findIndex((k) => k && k[0] == tx && k[1] == ty);
-    if (ks > 0 && arbustoBrilla(ks)) premios.push({ x: tx + 0.5, y: ty + 0.7, key: ks });
-    else {
-      if (ks > 0 && !partida.llaves[idCueva(ks)])
-        setTimeout(() => delete cortados[tx + "," + ty], 4000);
-      if (Math.random() < 0.5 || jugador.hp < 3) premios.push({ x: tx + 0.5, y: ty + 0.7 });
-    }
+    const m = MAPAS[islaActual],
+      aqui = (k) => k && k[0] == tx && k[1] == ty,
+      ks = m.keys.findIndex(aqui),
+      p = { x: tx + 0.5, y: ty + 0.7 };
+    if (ks > 0 && !partida.llaves[idCueva(ks)]) premios.push({ ...p, key: ks });
+    else if (aqui(m.capa) && MUNDO[islaActual].capa && !partida.capas[islaActual])
+      premios.push({ ...p, capa: 1 });
+    else if (Math.random() < (jugador.hp < corazonesMaximos() ? 0.5 : 0.15)) premios.push(p);
   }
 }
 
@@ -289,7 +343,7 @@ function actualizarIsla(dt, t) {
     jugador.walk = d >= 0;
     if (d >= 0) {
       jugador.d = d;
-      const s = 3.7 * dt,
+      const s = (tienePoder("correr") ? 4.9 : 3.7) * dt,
         nx = jugador.x + DX[d] * s,
         ny = jugador.y + DY[d] * s;
       if (!chocaEn(nx, ny)) {
@@ -331,6 +385,7 @@ function actualizarIsla(dt, t) {
     }
     jugador.inv = Math.max(0, jugador.inv - dt);
     jugador.hit = Math.max(0, jugador.hit - dt * 4);
+    jugador.recarga = Math.max(0, (jugador.recarga || 0) - dt);
     for (const f of enemigos) {
       f.t -= dt;
       f.inv = Math.max(0, f.inv - dt);
@@ -338,7 +393,7 @@ function actualizarIsla(dt, t) {
       if (f.t <= 0) {
         f.t = 0.5 + Math.random();
         f.d = Math.random() < 0.3 ? -1 : (Math.random() * 4) | 0;
-        if (dist < 3 && Math.random() < 0.6)
+        if (dist < 3 && !tienePoder("sigilo") && Math.random() < 0.6)
           f.d =
             Math.abs(jugador.x - f.x) > Math.abs(jugador.y - f.y)
               ? jugador.x > f.x
@@ -358,9 +413,14 @@ function actualizarIsla(dt, t) {
         } else f.t = 0;
       }
       if (dist < 0.6 && !jugador.inv && !f.inv) {
-        jugador.hp--;
         jugador.inv = 1.3;
-        sonar(180, 120);
+        if (tienePoder("escudo") && !jugador.recarga) {
+          jugador.recarga = 15;
+          sonar(700, 520);
+        } else {
+          jugador.hp--;
+          sonar(180, 120);
+        }
         const a =
           Math.abs(jugador.x - f.x) > Math.abs(jugador.y - f.y)
             ? jugador.x > f.x
@@ -377,7 +437,7 @@ function actualizarIsla(dt, t) {
         actualizarAvisos();
         if (jugador.hp <= 0) {
           const q = MAPAS[islaActual].dock;
-          jugador = { x: q[0], y: q[1], d: 2, hp: 3, hit: 0, inv: 1, walk: false };
+          jugador = { x: q[0], y: q[1], d: 2, hp: corazonesMaximos(), hit: 0, inv: 1, walk: false };
           crearEnemigos();
           actualizarAvisos();
           abrirTarjeta(
@@ -396,13 +456,9 @@ function actualizarIsla(dt, t) {
           guardar();
           sonar(523, 659, 880);
           actualizarAvisos();
-          abrirTarjeta(
-            "¡Encontraste una llave!",
-            `<p>Abre la cueva ${p.key + 1}: ${cueva(p.key).nombre}.</p>`,
-            [["Guardar la llave", null, 1]],
-          );
-        } else {
-          jugador.hp = Math.min(3, jugador.hp + 1);
+        } else if (p.capa) encontrarCapa();
+        else {
+          jugador.hp = Math.min(corazonesMaximos(), jugador.hp + 1);
           sonar(660, 880);
           actualizarAvisos();
         }
@@ -458,16 +514,24 @@ function actualizarIsla(dt, t) {
         enCasilla(c, (p.x - 0.3) * s - cx, (p.y - 0.6) * s - cy, s * 0.6, (c) =>
           p.key != null
             ? dibujarLlave(c)
-            : forma(c, "#ff6b57", "M50 88C8 58 8 16 34 16q12 0 16 13 4-13 16-13c26 0 26 42-16 72Z"),
+            : p.capa
+              ? dibujarCapaDoblada(c, tema.capa.colores)
+              : forma(c, "#ff6b57", "M50 88C8 58 8 16 34 16q12 0 16 13 4-13 16-13c26 0 26 42-16 72Z"),
         ),
     ]);
   if (!jugador.inv || t % 160 < 100)
     list.push([
       jugador.y,
       () =>
-        enCasilla(c, (jugador.x - 0.5) * s - cx, (jugador.y - 0.92) * s - cy, s, (c) =>
-          dibujarPersonaje(c, jugador.d, jugador.walk, jugador.hit, t),
-        ),
+        enCasilla(c, (jugador.x - 0.5) * s - cx, (jugador.y - 0.92) * s - cy, s, (c) => {
+          dibujarPersonaje(c, jugador.d, jugador.walk, jugador.hit, t);
+          if (tienePoder("escudo") && !jugador.recarga) {
+            ovalo(c, 50, 50, 56, 56, "#ffce3a22");
+            c.strokeStyle = "#ffce3acc";
+            c.lineWidth = 3;
+            c.stroke();
+          }
+        }),
     ]);
   list.sort((a, b) => a[0] - b[0]);
   for (const l of list) l[1]();

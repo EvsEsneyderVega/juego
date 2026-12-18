@@ -152,6 +152,9 @@ const MUNDO = ISLAS.map((v) => ({
 /* Tamaño de cada isla en casillas. */
 const LADO = 30;
 
+/* Arbustos de más en cada isla. Con un número mayor, cuesta más encontrar las llaves y la capa. */
+const ARBUSTOS_EXTRA = 28;
+
 /* Cuántas islas hay. Se actualiza solo cuando agregas una. */
 const TOTAL = MUNDO.length;
 const NUMEROS = [
@@ -368,9 +371,44 @@ function crearMapa(i) {
       !land.some(([a, b]) => "mk".includes(g[b][a]) && Math.hypot(a - x, b - y) < 4)
     )
       g[y][x] = n++ % 3 == 2 ? "k" : "m";
+  /* más arbustos, para esconder mejor las llaves y la capa. Nunca cierran un camino. */
+  const mezclar = (l) =>
+    l
+      .map((p) => [R_(), p])
+      .sort((a, b) => a[0] - b[0])
+      .map((p) => p[1]);
+  let puestos = 0,
+    alcance = reach().size;
+  for (const [x, y] of mezclar(land)) {
+    if (puestos == ARBUSTOS_EXTRA) break;
+    if (!".f".includes(g[y][x]) || hold.has(key(x, y)) || !reach().has(key(x, y))) continue;
+    const o = g[y][x];
+    g[y][x] = "b";
+    const z = reach().size;
+    if (z == alcance - 1) {
+      alcance = z;
+      puestos++;
+    } else g[y][x] = o;
+  }
+  /* capa: un arbusto al que se pueda llegar, lejos del muelle y de las llaves */
+  const z = reach(),
+    capa =
+      mezclar(land).find(
+        ([x, y]) =>
+          g[y][x] == "b" &&
+          Math.hypot(x - dx, y - dy) > 9 &&
+          !keys.some((k) => k && Math.hypot(k[0] - x, k[1] - y) < 2) &&
+          [
+            [0, 1],
+            [0, -1],
+            [1, 0],
+            [-1, 0],
+          ].some(([a, b]) => z.has(key(x + a, y + b))),
+      ) || null;
   return {
     g: g.map((r) => r.join("")),
     keys,
+    capa,
     dock: [dx + 0.5, dy + 0.8],
     boat: [dx + 0.5, dy + 3.2],
     npc: [np[0] + 0.5, np[1] + 0.7],

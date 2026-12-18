@@ -220,6 +220,13 @@ function pedirNombre(sample) {
   const k = $("#kid");
   k.value = kidv;
   k.oninput = () => (kidv = k.value);
+  k.onkeydown = (e) => {
+    if (e.key != "Enter" || e.isComposing) return;
+    e.preventDefault();
+    e.stopPropagation();
+    $("#card .row .go").click();
+  };
+  k.focus({ preventScroll: true });
   const c = $("#ow").getContext("2d");
   enCasilla(c, 20, 32, 180, (c) => dibujarGaia(c, 0));
   if (!sample) sonar(523, 659, 784, 1047);
@@ -302,6 +309,7 @@ function abrirMenuIslas(q) {
     `<div class="row isles">${MUNDO.map((v, i) => `<button data-i="${i}" aria-pressed="${i == islaEnMenu}" style="--c:${MUNDO[i].colores.suelo[0]}"><i></i>${v.nombre.replace(/Isla (del|de la|de los|de las|de) /, "")}<small>${faroEncendido(i) ? "Encendido" : brasas(i) + " de 6"}</small></button>`).join("")}</div>
  ${I_.cuevas.map((v, c) => `<div class="sh"><h3>${c + 1}. ${v.nombre}</h3><p>${v.nivel}</p><div class="row">${c && partida.modoDocente ? `<button data-o="${c}" class="${partida.puentes[idCueva(c, islaEnMenu)] ? "ok" : ""}">Preguntas del puente</button>` : ""}${room(c, v)}</div></div>`).join("")}
  <div class="sh"><h3>Faro</h3><div class="row"><button data-b="1" class="${faroEncendido(islaEnMenu) ? "ok" : ""}"${brasas(islaEnMenu) == 6 || partida.modoDocente ? "" : " disabled"}>Tiro con arco</button></div></div>
+ ${MUNDO.some((_, i) => partida.capas[i]) ? `<div class="sh"><h3>Capas</h3><p>${capaActual()?.texto || "Toca una capa para ponértela."}</p><div class="row">${MUNDO.map((v, i) => (partida.capas[i] && v.capa ? `<button data-k="${i}" aria-pressed="${partida.capaPuesta == i}" class="${partida.capaPuesta == i ? "ok" : ""}">${v.capa.nombre}</button>` : "")).join("")}</div></div>` : ""}
  <label><input type="checkbox" id="all"${partida.modoDocente ? " checked" : ""}> Modo docente: abrir todo</label>`,
     [
       ["Cerrar", null, 1],
@@ -336,6 +344,16 @@ function abrirMenuIslas(q) {
     cerrarTarjeta();
     const [c, i] = b.dataset.r.split("-");
     go(() => entrarSala(+c, +i));
+  });
+  on("data-k", (b) => {
+    const i = +b.dataset.k,
+      y = $("#card").scrollTop;
+    ponerCapa(partida.capaPuesta === i ? null : i);
+    sonar(440, 587);
+    cerrarTarjeta();
+    abrirMenuIslas(islaEnMenu);
+    $("#card").scrollTop = y;
+    $('#card [data-k="' + i + '"]').focus({ preventScroll: true });
   });
   on("data-b", () => {
     cerrarTarjeta();

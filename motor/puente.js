@@ -22,14 +22,15 @@ const lienzoArco = $("#bc");
 /* Al tocar una cueva: pide la llave, hace las preguntas o entra. */
 function tocarCueva(c) {
   const q = idCueva(c);
-  if (c && !partida.llaves[q] && !partida.modoDocente) {
-    const p = c && !cuevaLista(c - 1);
+  const antes = c && !cuevaLista(c - 1);
+  if (c && !partida.puentes[q] && !partida.modoDocente && (antes || !partida.llaves[q]))
     return abrirTarjeta(
       "Está cerrada",
-      `<p>La cueva ${c + 1} necesita una llave. ${p ? `Su arbusto empezará a brillar cuando termines la cueva ${c}.` : "Busca por aquí cerca un arbusto que brilla."}</p>`,
+      partida.llaves[q]
+        ? `<p>Ya tienes la llave de la cueva ${c + 1}. Primero termina la cueva ${c}.</p>`
+        : `<p>La cueva ${c + 1} necesita una llave. Está escondida en un arbusto: golpéalos para buscar.${antes ? ` También tienes que terminar la cueva ${c}.` : " Tomás puede darte una pista."}</p>`,
       [["Entendido", null, 1]],
     );
-  }
   if (c && !partida.puentes[q]) return entrarPuente(c);
   const i = cueva(c).salas.findIndex((r, j) => !r.libre && partida.resueltas[idSala(c, j)] == null);
   entrarSala(c, i < 0 ? 0 : i);

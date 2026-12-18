@@ -90,6 +90,7 @@ MUNDO.forEach((isla, i) => {
   [...isla.lugarCuevas, isla.lugarFaro].forEach(([x, y], n) => {
     if (!vistas.has([x, y + 1] + "")) problemas.push(isla.nombre + ": no se puede llegar " + (n < 6 ? "a la cueva " + (n + 1) : "al faro") + ". Cambia su lugar o la forma de la isla.");
   });
+  if (isla.capa && !m.capa) problemas.push(isla.nombre + ": no hubo lugar para la capa. Haz la isla un poco más grande.");
   m.keys.slice(1).forEach((k, n) => {
     if (!k) problemas.push(isla.nombre + ": no hubo lugar para la llave de la cueva " + (n + 2) + ". Haz la isla un poco más grande.");
   });

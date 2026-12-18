@@ -225,7 +225,7 @@ function salaResuelta() {
       : `Usaste ${n} ${n == 1 ? "bloque" : "bloques"}. ${n <= best ? "Es un programa muy compacto." : `Se puede lograr con ${best}. ¿Ves qué parte se repite?`}`;
   abrirTarjeta(
     ember ? "¡Conseguiste una brasa!" : cuevaActual === 0 ? "¡Croa lo logró!" : "¡Sala resuelta!",
-    `${ember ? `<div class="art">${iconoLlama(1)}</div>` : ""}<p>${a}</p>${ember ? `<p>Van ${all} de 6 brasas en esta isla. ${all == 6 ? "¡Ya puedes encender el faro!" : arbustoBrilla(cuevaActual + 1) ? `El arbusto de la cueva ${cuevaActual + 2} empezó a brillar.` : ""}</p>` : ""}`,
+    `${ember ? `<div class="art">${iconoLlama(1)}</div>` : ""}<p>${a}</p>${ember ? `<p>Van ${all} de 6 brasas en esta isla. ${all == 6 ? "¡Ya puedes encender el faro!" : cuevaActual < 5 && !partida.puentes[idCueva(cuevaActual + 1)] ? (partida.llaves[idCueva(cuevaActual + 1)] ? `Ya tienes la llave de la cueva ${cuevaActual + 2}.` : `Ahora busca la llave de la cueva ${cuevaActual + 2} entre los arbustos.`) : ""}</p>` : ""}`,
     [
       ...(nx && !nx.libre
         ? [["Siguiente sala", () => entrarSala(cuevaActual, numeroSala + 1), 1]]

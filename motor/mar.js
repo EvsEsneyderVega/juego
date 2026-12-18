@@ -68,10 +68,11 @@ function actualizarMar(dt, t) {
   const p = partida.barco;
   if (!tarjetaAbierta) {
     const d = direccionPedida(),
-      a = d >= 0 ? 1 : 0;
+      a = d >= 0 ? 1 : 0,
+      v = tienePoder("navegar") ? 11.5 : 7.2;
     if (a) rumbo = d;
-    velocidadX += ((a ? DX[d] : 0) * 7.2 - velocidadX) * Math.min(1, dt * 3);
-    velocidadY += ((a ? DY[d] : 0) * 7.2 - velocidadY) * Math.min(1, dt * 3);
+    velocidadX += ((a ? DX[d] : 0) * v - velocidadX) * Math.min(1, dt * 3);
+    velocidadY += ((a ? DY[d] : 0) * v - velocidadY) * Math.min(1, dt * 3);
     const hit = (x, y) => LUGARES.some(([a, b]) => Math.hypot(x - a, y - b) < 6.1);
     let nx = Math.max(2, Math.min(TAMANO_MAR[0] - 2, p[0] + velocidadX * dt)),
       ny = Math.max(3, Math.min(TAMANO_MAR[1] - 2, p[1] + velocidadY * dt));

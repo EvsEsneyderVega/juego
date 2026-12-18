@@ -14,6 +14,8 @@ let partida = {
   puentes: {},
   resueltas: {},
   faros: {},
+  capas: {},
+  capaPuesta: null,
   vistos: {},
   modoDocente: false,
   sinSonido: false,
@@ -66,9 +68,14 @@ const salaAbierta = (c, i, q = islaActual) =>
   ((c == 0 || partida.puentes[idCueva(c, q)]) &&
     (i == 0 || partida.resueltas[idSala(c, i - 1, q)] != null));
 
-/* ¿Debe brillar el arbusto con la llave de esta cueva? */
-const arbustoBrilla = (c) =>
-  c > 0 && !partida.llaves[idCueva(c)] && (cuevaLista(c - 1) || partida.modoDocente);
+/* La capa que lleva puesta el jugador (null si ninguna). */
+const capaActual = () => (partida.capas[partida.capaPuesta] && MUNDO[partida.capaPuesta]?.capa) || null;
+
+/* ¿La capa puesta da este poder? */
+const tienePoder = (p) => capaActual()?.poder == p;
+
+/* Cuántos corazones caben. */
+const corazonesMaximos = () => (tienePoder("corazon") ? 4 : 3);
 let audio;
 /* Toca notas seguidas. Cada número es una frecuencia: más alto, más agudo. */
 const sonar = (...n) => {

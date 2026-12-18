@@ -9,6 +9,7 @@
      entrada:     piedra, castillo, piramide, galleta, volcan, templo
      adorno:      pasto, ondas, chispas, grietas, nubes
      tipoEnemigo: bruma, llama
+     poder:       correr, navegar, fuerza, corazon, escudo, sigilo (de la capa)
 
    Datos opcionales:
      arbolesEnOrilla: true   también crecen árboles en la playa
@@ -67,6 +68,13 @@ const ISLAS = [
       ],
     },
 
+    // Capa escondida en un arbusto: nombre, poder, explicación y colores (tela, sombra, borde)
+    capa: {
+      nombre: "Capa del viento",
+      poder: "correr",
+      texto: "Corres más rápido por todas las islas.",
+      colores: ["#2f8f4e", "#1f6638", "#ffce3a"],
+    },
     colores: {
       mar: ["#1d7f90", "#3fa3ad", "#0f5b6b", "#d8f5ee"], // agua, olas, borde oscuro, espuma
       suelo: ["#66ad55", "#6cb45a", "#4b9145"], // cuadro A, cuadro B, detalle
@@ -141,6 +149,13 @@ const ISLAS = [
       ],
     },
 
+    // Capa escondida en un arbusto: nombre, poder, explicación y colores (tela, sombra, borde)
+    capa: {
+      nombre: "Capa de la marea",
+      poder: "navegar",
+      texto: "Tu barco navega mucho más rápido.",
+      colores: ["#1f8fb0", "#12627d", "#fff4d6"],
+    },
     colores: {
       mar: ["#25a5ad", "#62cfcd", "#14808c", "#f2fff8"], // agua, olas, borde oscuro, espuma
       suelo: ["#f0d58f", "#f4dc9b", "#d6b566"], // cuadro A, cuadro B, detalle
@@ -217,6 +232,13 @@ const ISLAS = [
       ],
     },
 
+    // Capa escondida en un arbusto: nombre, poder, explicación y colores (tela, sombra, borde)
+    capa: {
+      nombre: "Capa del escorpión",
+      poder: "fuerza",
+      texto: "Golpeas más lejos y vences a los enemigos de un solo golpe.",
+      colores: ["#b8432f", "#7d2a20", "#ffd23f"],
+    },
     colores: {
       mar: ["#1f8794", "#4fabb3", "#13636f", "#fff0d8"], // agua, olas, borde oscuro, espuma
       suelo: ["#e0894a", "#e69353", "#c06c34"], // cuadro A, cuadro B, detalle
@@ -290,6 +312,13 @@ const ISLAS = [
       ],
     },
 
+    // Capa escondida en un arbusto: nombre, poder, explicación y colores (tela, sombra, borde)
+    capa: {
+      nombre: "Capa de caramelo",
+      poder: "corazon",
+      texto: "Tienes un corazón más.",
+      colores: ["#e0559b", "#a8336f", "#ffffff"],
+    },
     colores: {
       mar: ["#2c8fb0", "#6fc3d6", "#1c6f90", "#ffffff"], // agua, olas, borde oscuro, espuma
       suelo: ["#f7b5cf", "#fac1d7", "#e88fb3"], // cuadro A, cuadro B, detalle
@@ -364,6 +393,13 @@ const ISLAS = [
       ],
     },
 
+    // Capa escondida en un arbusto: nombre, poder, explicación y colores (tela, sombra, borde)
+    capa: {
+      nombre: "Capa de brasas",
+      poder: "escudo",
+      texto: "Un escudo detiene un golpe y vuelve a los quince segundos.",
+      colores: ["#4a2a3a", "#2e1823", "#ff9b3d"],
+    },
     colores: {
       mar: ["#1b5f74", "#3b8595", "#114655", "#c9dfe0"], // agua, olas, borde oscuro, espuma
       suelo: ["#57464c", "#5f4d53", "#41343a"], // cuadro A, cuadro B, detalle
@@ -443,6 +479,13 @@ const ISLAS = [
       ],
     },
 
+    // Capa escondida en un arbusto: nombre, poder, explicación y colores (tela, sombra, borde)
+    capa: {
+      nombre: "Capa de niebla",
+      poder: "sigilo",
+      texto: "Los enemigos no te ven y dejan de perseguirte.",
+      colores: ["#6f7fd0", "#4a57a0", "#e6f0ff"],
+    },
     colores: {
       mar: ["#5c8fd6", "#8db4ea", "#4674b8", "#ffffff"], // agua, olas, borde oscuro, espuma
       suelo: ["#eef3ff", "#e3eafc", "#b9c8ec"], // cuadro A, cuadro B, detalle
